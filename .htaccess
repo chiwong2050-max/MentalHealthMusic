@@ -1,0 +1,24 @@
+# BEGIN aw-504-20261105
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteCond %{HTTP_USER_AGENT} (PerplexityBot|Amazonbot|GPTBot|ClaudeBot|Bytespider|meta-externalagent) [NC]
+RewriteRule ^og-card\.php$ - [F,L]
+</IfModule>
+# END aw-504-20261105
+# BEGIN aw-504-20261105-ogsong
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteCond %{HTTP_USER_AGENT} (PerplexityBot|Amazonbot|GPTBot|ClaudeBot|Bytespider|meta-externalagent) [NC]
+RewriteRule ^og-song\.php$ - [F,L]
+</IfModule>
+# END aw-504-20261105-ogsong
+# BEGIN WordPress
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteBase /
+RewriteRule ^index\.php$ - [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule . /index.php [L]
+</IfModule>
+# END WordPress

@@ -1,0 +1,7 @@
+IMPORT NOTES (10 Dec 2026)
+Exported from Anything.com. Reference code only; read before porting.
+Build check: FAILS (7 errors)
+Contains: 19 pages: player, moods, playlists, breathing, need-to-talk, favourites, shared playlists, embed, admin. 7 sounds made in the browser (no audio files).
+Recommendation: MERGE (small): browser-made calm sounds mixer and breathing page only. Prompt 08.
+Secret files were removed from this copy. Originals are in /root/backups/anything/all25-20261210/ (root only).
+See /workspace/trae-prompts/anything-merge-20261210/SUMMARY.txt on the main box.

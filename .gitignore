@@ -1,0 +1,36 @@
+# Never commit secrets, WordPress config with passwords, or database dumps
+.env
+.env.*
+!.env.example
+wp-config.php
+*.sql
+*.sql.gz
+*.sql.zip
+*.sqlite
+*.sqlite-*
+.play_salt
+node_modules/
+.yarn/
+
+# Audio, video and big media stay on the server
+*.mp3
+*.m4a
+*.ogg
+*.wav
+*.mp4
+*.webm
+
+# Ad code stays off and out of the repo
+wp-content/mu-plugins/zz-adsense-loader.php
+
+# Build output
+dist/
+.next/
+
+# Editor share artifact
+.trae-html-share-packages/
+
+# OS noise
+.DS_Store
+Thumbs.db
+desktop.ini
