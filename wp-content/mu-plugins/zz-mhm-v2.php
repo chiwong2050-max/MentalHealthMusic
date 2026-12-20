@@ -22,17 +22,46 @@ function mhm2_lines_html($cc){
   }
   return $o.'</div>'; }
 function mhm2_countries_seen(){ return ['au','us','ca','gb','ie','nz']; }
-function mhm2_player($slug){
+/* Public song data from the same private catalog the player API reads, rendered into the HTML for search engines and no-JS visitors. */
+function mhm2_catalog(){
+  static $c=null;
+  if($c===null){ $f=dirname(ABSPATH).'/private/catalog.json'; $c=is_readable($f)?(json_decode(file_get_contents($f),true)?:['songs'=>[]]):['songs'=>[]]; if(!isset($c['songs'])||!is_array($c['songs'])) $c=['songs'=>[]]; }
+  return $c;
+}
+function mhm2_songs($mood='',$limit=0){
+  $o=[];
+  foreach(mhm2_catalog()['songs'] as $s){
+    if(!is_array($s)||empty($s['u'])||empty($s['t'])) continue;
+    if($mood!=='' && (!isset($s['m'])||!is_array($s['m'])||!in_array($mood,$s['m'],true))) continue;
+    $o[]=$s; if($limit && count($o)>=$limit) break;
+  }
+  return $o;
+}
+function mhm2_song_href($s,$mood=''){
+  $u=(string)($s['u']??''); $slug=sanitize_title((string)($s['t']??''));
+  if($u && $slug){ $path='/song/'.$slug.'-'.substr($u,0,6).'/';
+    if(is_file(trailingslashit(ABSPATH).ltrim($path,'/').'index.html')) return $path;
+  }
+  return $u?'/mood/'.($mood!==''?$mood:'calm-grateful').'/?song='.rawurlencode($u):'/songs/';
+}
+function mhm2_song_list($mood='',$limit=0){
+  $songs=mhm2_songs($mood,$limit); if(!$songs) return '';
+  $o='<ul class="song-links">';
+  foreach($songs as $s) $o.='<li><a href="'.esc_url(mhm2_song_href($s,$mood)).'">'.esc_html($s['t']).'</a></li>';
+  return $o.'</ul>';
+}
+function mhm2_player($slug,$all=false,$show_list=true){
   $m=mhm_moods()[$slug];
+  $list=$show_list?mhm2_song_list($all?'':$slug,$all?200:0):'';
   return '<section class="hero sm"><div class="big">'.$m[1].'</div><h1>'.esc_html($m[0]).'</h1><p>'.esc_html($m[2]).'</p></section>
-<section class="pad"><div id="pl" data-mood="'.esc_attr($slug).'"><p class="muted">Loading songs…</p></div>
+<section class="pad"><div id="pl" data-mood="'.esc_attr($slug).'">'.$list.'</div>
 <div class="card sleep"><b>🌙 Sleep timer</b><div class="row"><select id="st"><option value="0">Off</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">60 min</option><option value="90">90 min</option><option value="-1">End of this song</option></select><span id="stl" class="muted"></span></div><label class="muted"><input type="checkbox" id="loop"> Keep playing more songs for this mood</label></div>
 <p><button class="btn ghost" type="button" id="more">More songs</button></p>'.mhm_placeholder_cards($slug).
 (in_array($slug,['sad','lonely','anxious'],true)?'<p class="gentle">Feeling really low? <a href="/help/">Talk to someone now</a> - it is free and confidential.</p>':'').'</section>'.mhm2_player_js(); }
-function mhm2_favs(){ $h=mhm2_player('calm-grateful'); $a=strpos($h,'<section class="pad"><div id="pl"'); $b=strpos($h,'<p><button class="btn ghost" type="button" id="more">');
+function mhm2_favs(){ $h=mhm2_player('calm-grateful',false,false); $a=strpos($h,'<section class="pad"><div id="pl"'); $b=strpos($h,'<p><button class="btn ghost" type="button" id="more">');
   return '<section class="hero sm"><div class="big">♥</div><h1>Favourites</h1><p>Saved on this device only. No account needed.</p></section>'.str_replace('data-mood="calm-grateful"','data-mood="__fav"',substr($h,$a,$b-$a)).'<button type="button" id="more" hidden></button></section>'.mhm2_player_js(); }
 function mhm2_player_js(){ return <<<'JS'
-<style>.song{display:flex;gap:10px;align-items:center;background:#fff;border-radius:14px;padding:10px;margin-bottom:8px;box-shadow:0 1px 3px rgba(40,20,90,.08)}.song img{width:48px;height:48px;border-radius:10px;object-fit:cover;background:#e9e5f5}.song .tt{flex:1;font-weight:600}.song .tt small{display:block;font-weight:400;color:var(--mut)}.song button[aria-label="Play"]{background:var(--c);color:#fff}.song .hf{background:none;color:#d6336c;font-size:22px;width:36px}.song button{border:0;border-radius:999px;width:42px;height:42px;font-size:18px}.song.on{outline:2px solid var(--c)}.sleep .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}.sleep select{font:inherit;padding:6px;border-radius:8px}.lyr{white-space:pre-wrap;font-size:.92rem;background:#fff;border-radius:12px;padding:10px;margin:-4px 0 10px}.small{font-size:.8rem}.lk{background:none!important;color:var(--c)!important;width:auto!important;font-size:.85rem!important}</style>
+<style>.song{display:flex;gap:10px;align-items:center;background:#fff;border-radius:14px;padding:10px;margin-bottom:8px;box-shadow:0 1px 3px rgba(40,20,90,.08)}.song img{width:48px;height:48px;border-radius:10px;object-fit:cover;background:#e9e5f5}.song .tt{flex:1;font-weight:600}.song .tt small{display:block;font-weight:400;color:var(--mut)}.song button[aria-label="Play"]{background:var(--c);color:#fff}.song .hf{background:none;color:#d6336c;font-size:22px;width:36px}.song button{border:0;border-radius:999px;width:42px;height:42px;font-size:18px}.song.on{outline:2px solid var(--c)}.sleep .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}.sleep select{font:inherit;padding:6px;border-radius:8px}.lyr{white-space:pre-wrap;font-size:.92rem;background:#fff;border-radius:12px;padding:10px;margin:-4px 0 10px}.small{font-size:.8rem}.lk{background:none!important;color:var(--c)!important;width:auto!important;font-size:.85rem!important}.song-links{list-style:none;padding:0;margin:0 0 12px;display:flex;flex-wrap:wrap;gap:6px 14px}.song-links a{font-size:.92rem}</style>
 <script>(function(){var box=document.getElementById('pl'),mood=box.dataset.mood,A=new Audio(),q=[],i=-1,seen=[],timer=null,endAt=0,fading=false;A.preload='metadata';
 function post(e,u){try{fetch('/mhm-api.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({e:e,u:u}),keepalive:true})}catch(x){}}
 function FV(){try{return JSON.parse(localStorage.getItem('mhm_favs')||'[]')}catch(x){return[]}}function isF(u){return FV().some(function(x){return x.u===u})}
@@ -62,6 +91,18 @@ items.forEach(function(x){L.marker([x.la,x.lo]).addTo(lay).bindPopup(x.n.replace
 document.getElementById("geo").onclick=function(){if(!navigator.geolocation){ns.textContent="Location is not available. Type a town instead.";return}ns.textContent="Asking for your location…";navigator.geolocation.getCurrentPosition(function(p){show(p.coords.latitude,p.coords.longitude)},function(){ns.textContent="No problem - type a town or city instead."},{maximumAge:600000,timeout:15000})};
 function city(){var v=document.getElementById("city").value.trim();if(!v)return;ns.textContent="Finding "+v+"…";fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q="+encodeURIComponent(v)).then(function(r){return r.json()}).then(function(j){if(j[0])show(+j[0].lat,+j[0].lon);else ns.textContent="Town not found. Try adding the country."})}
 document.getElementById("go").onclick=city;document.getElementById("city").onkeydown=function(e){if(e.key==="Enter")city()};var pc=new URLSearchParams(location.search).get("q");if(pc){document.getElementById("city").value=pc;city()}})();</script>'; }
+function mhm2_ld($data){ add_action('wp_head',function() use($data){ echo '<script type="application/ld+json">'.wp_json_encode($data,JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE).'</script>'."\n"; },6); }
+function mhm2_breadcrumb($name,$path){
+  mhm2_ld(['@context'=>'https://schema.org','@type'=>'BreadcrumbList','itemListElement'=>[
+    ['@type'=>'ListItem','position'=>1,'name'=>'Home','item'=>home_url('/')],
+    ['@type'=>'ListItem','position'=>2,'name'=>$name,'item'=>home_url($path)],
+  ]]);
+}
+function mhm2_itemlist($slug,$title){
+  $songs=mhm2_songs($slug); if(!$songs) return; $it=[];
+  foreach($songs as $i=>$s) $it[]=['@type'=>'ListItem','position'=>$i+1,'name'=>$s['t'],'url'=>home_url(mhm2_song_href($s,$slug))];
+  mhm2_ld(['@context'=>'https://schema.org','@type'=>'ItemList','name'=>'Songs for when you feel '.strtolower($title),'itemListElement'=>$it]);
+}
 function mhm2_meta($desc,$index,$canon,$alts=false){
   add_action('wp_head',function() use($desc,$index,$canon,$alts){ echo '<meta name="robots" content="'.($index?'index,follow':'noindex,follow').'">'."\n".'<link rel="canonical" href="'.esc_url(home_url($canon)).'">'."\n".'<meta name="x-desc" content="'.esc_attr($desc).'">'."\n";
     if($alts) echo '<link rel="alternate" hreflang="en" href="'.esc_url(home_url($canon)).'"><link rel="alternate" hreflang="x-default" href="'.esc_url(home_url($canon)).'">'."\n"; },1); }
@@ -72,15 +113,15 @@ add_action('template_redirect', function(){
     foreach(array_merge(['/','/help/','/near/','/help/countries/','/guides/','/about/','/privacy/','/terms/','/safety/','/contact/','/mentalhealthmusic-questions/','/ask-mentalhealthmusic/'],(function(){ $o=[]; foreach(get_posts(['post_type'=>'mhm_qa','post_status'=>'publish','numberposts'=>200]) as $p){ $u=wp_make_link_relative(get_permalink($p)); if($u) $o[]=$u; } return $o; })(),array_map(fn($m)=>"/mood/$m/",array_filter(array_keys($moods),fn($m)=>mhm_mood_count($m)>=5)),array_map(fn($c)=>"/help/$c/",array_keys($L)),function_exists('mhm_dir_sitemap')?mhm_dir_sitemap():[],function_exists('mhm_guides')?array_map(fn($g)=>"/guides/$g/",array_keys(mhm_guides())):[],(defined('MHM_CALM_ON')&&MHM_CALM_ON&&function_exists('mhm_calm_sitemap'))?mhm_calm_sitemap():[]) as $u) echo '<url><loc>'.esc_url(home_url($u)).'</loc></url>'; echo '</urlset>'; exit; }
   if ($r===''){ $title=MHM_BRAND; $back=false; mhm2_meta(MHM_TAGLINE,true,'/',true);
     $body='<section class="pad" style="padding-top:14px"><a class="btn wide" href="/near/">📍 Help near me</a><a class="btn wide" style="margin-top:8px" href="/guides/">📘 What to do: guides</a></section>'.mhm_home().'<section class="pad" id="mh"></section><script>try{var h=JSON.parse(localStorage.getItem("mhm_hist")||"[]");if(h.length){var e=document.getElementById("mh"),c={};h.slice(-30).forEach(function(x){c[x.m]=(c[x.m]||0)+1});e.innerHTML="<h2>Your recent check-ins</h2><p class=\"muted\">Kept on this phone only. <button type=\"button\" class=\"btn ghost\" id=\"clr\" style=\"padding:4px 10px;font-size:.85rem\">Clear</button></p>";var p=document.createElement("p");p.textContent=Object.keys(c).map(function(k){return k.replace(/-/g," ")+" × "+c[k]}).join(" · ");e.append(p);document.getElementById("clr").onclick=function(){localStorage.removeItem("mhm_hist");e.innerHTML=""}}}catch(x){}</script>'; }
-  elseif (preg_match('~^mood/([a-z-]+)$~',$r,$m) && isset($moods[$m[1]])){ $title=$moods[$m[1]][0]; $mn=mhm_mood_count($m[1]); mhm2_meta('Songs for when you feel '.strtolower($title).'. Free, no account, not medical advice.',$mn>=5,"/mood/{$m[1]}/",true); $body=mhm2_player($m[1]);
+  elseif (preg_match('~^mood/([a-z-]+)$~',$r,$m) && isset($moods[$m[1]])){ $title=$moods[$m[1]][0]; $mn=mhm_mood_count($m[1]); mhm2_meta('Songs for when you feel '.strtolower($title).'. Free, no account, not medical advice.',$mn>=5,"/mood/{$m[1]}/",true); mhm2_breadcrumb($title,"/mood/{$m[1]}/"); mhm2_itemlist($m[1],$title); $body=mhm2_player($m[1]);
     if($m[1]==='panicking') $body='<section class="pad"><div class="gentle"><p><b>Having a panic attack?</b> Breathe in slowly for 4, hold for 4, out for 6. Name 5 things you can see. If you feel unsafe, call now:</p></div>'.mhm2_lines_html($cc).'<p><a href="/guides/when-to-call/">When to call a crisis line</a></p></section>'.$body;
     if($mn<5) $body='<section class="pad"><p class="gentle">More songs for this mood are coming soon.</p></section>'.$body; }
   elseif (function_exists('mhm_guides') && preg_match('~^guides(?:/([a-z-]+))?$~',$r,$m) && (empty($m[1])||isset(mhm_guides()[$m[1]]))){ $gs=$m[1]??''; $g=$gs?mhm_guides()[$gs]:['What to do','Step-by-step guides for you, family and friends, and carers.'];
     $title=$g[0]; mhm2_meta($g[1].' Based on WHO and national health service guidance. Not medical advice.',true,'/guides/'.($gs?"$gs/":''),true); $body=mhm_guide_html($gs,$cc); }
-  elseif ($r==='songs'){ $title='All songs'; mhm2_meta('Free calm songs to listen to. No account, not medical advice.',true,'/songs/'); $body='<section class="pad"><h1>Songs</h1><p class="muted">Press play for calm songs, or <a href="/">pick how you feel</a> for songs that match.</p></section>'.mhm2_player('calm-grateful'); }
+  elseif ($r==='songs'){ $title='All songs'; mhm2_meta('Free calm songs to listen to. No account, not medical advice.',true,'/songs/'); $body='<section class="pad"><h1>Songs</h1><p class="muted">Press play for calm songs, or <a href="/">pick how you feel</a> for songs that match.</p></section>'.mhm2_player('calm-grateful',true); }
   elseif ($r==='favourites'){ $title='Favourites'; mhm2_meta('Your saved songs, kept on this device.',false,'/favourites/'); $body=mhm2_favs(); }
-  elseif ($r==='near'){ $title='Help near me'; mhm2_meta('Find mental health services near you on a map, with crisis lines first. Your location is not saved.',true,'/near/',true); $body=mhm2_near($cc); }
-  elseif ($r==='help'){ $title='Need help now?'; mhm2_meta('Free crisis lines and mental health help by country.',true,'/help/',true);
+  elseif ($r==='near'){ $title='Help near me'; mhm2_meta('Find mental health services near you on a map, with crisis lines first. Your location is not saved.',true,'/near/',true); mhm2_breadcrumb('Help near me','/near/'); $body=mhm2_near($cc); }
+  elseif ($r==='help'){ $title='Need help now?'; mhm2_meta('Free crisis lines and mental health help by country.',true,'/help/',true); mhm2_breadcrumb('Need help now?','/help/');
     $body='<section class="pad">'.mhm2_lines_html($cc).'<p><a class="btn wide" href="/near/">📍 Find services near me</a></p><h2>Other countries</h2><p><a href="/help/countries/">See crisis lines by country</a></p></section>'; }
   elseif ($r==='help/countries'){ $title='Crisis lines by country'; mhm2_meta('Official crisis lines by country, checked on each service\'s website.',true,'/help/countries/',true);
     $body='<section class="pad"><h1>Crisis lines by country</h1><ul class="lines">'; foreach($L as $c=>$x) $body.='<li><a href="/help/'.$c.'/">'.esc_html($x[0]).'</a></li>'; $body.='</ul><div class="gentle"><p>Country not listed? Call your local emergency number if you are in danger, or find a helpline at <a href="https://findahelpline.com/" target="_blank" rel="noopener">findahelpline.com</a>.</p></div></section>'; }

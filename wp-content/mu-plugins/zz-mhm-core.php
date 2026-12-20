@@ -71,10 +71,10 @@ add_action('template_redirect', function(){
   elseif ($r==='songs') { $title='All songs'; $back=true; $body=mhm_songs_page(); }
   elseif ($r==='favourites') { $title='Favourites'; $back=true; $body=mhm_favs_page(); }
   elseif ($r==='help') { $title='Need help now?'; $back=true; $body='<section class="pad"><h1>Need help now?</h1><p>If you are struggling or thinking about hurting yourself, please talk to someone right now. These services are free and confidential.</p>'.mhm_helplines_html().'</section>'; }
-  elseif ($r==='about') { $title='About'; $back=true; $body=mhm_about(); }
-  elseif ($r==='privacy') { $title='Privacy'; $back=true; $body=mhm_privacy(); }
-  elseif ($r==='terms') { $title='Terms of use'; $back=true; $body=mhm_terms(); }
-  elseif ($r==='safety') { $title='Safety'; $back=true; $body=mhm_safety(); }
+  elseif ($r==='about') { $title='About'; $back=true; $GLOBALS['mhm_meta_desc']='About Mental Health Music: original songs and simple words sorted by mood. Free, no account - support, not a cure, and not medical advice.'; if(function_exists('mhm2_breadcrumb')) mhm2_breadcrumb('About','/about/'); $body=mhm_about(); }
+  elseif ($r==='privacy') { $title='Privacy'; $back=true; $GLOBALS['mhm_meta_desc']='How Mental Health Music handles your data: no account needed, favourites stay on your device, cookieless analytics and your privacy choices.'; if(function_exists('mhm2_breadcrumb')) mhm2_breadcrumb('Privacy','/privacy/'); $body=mhm_privacy(); }
+  elseif ($r==='terms') { $title='Terms of use'; $back=true; $GLOBALS['mhm_meta_desc']='Terms of use for Mental Health Music: not a counselling or emergency service, not medical advice, use at your own risk and copyright rules.'; if(function_exists('mhm2_breadcrumb')) mhm2_breadcrumb('Terms of use','/terms/'); $body=mhm_terms(); }
+  elseif ($r==='safety') { $title='Safety'; $back=true; if(function_exists('mhm2_breadcrumb')) mhm2_breadcrumb('Safety','/safety/'); $body=mhm_safety(); }
   else { $st=404; $title='Not found'; $back=true; $body='<section class="pad"><h1>Page not found</h1><p><a class="btn" href="/">Go to home</a></p></section>'; }
   status_header($st); nocache_headers(); mhm_shell($title,$body,$back); exit;
 }, 5);
@@ -136,7 +136,7 @@ function mhm_shell($title,$body,$back){
   $c=esc_attr(MHM_COLOR); $cfg=['moods'=>array_map(function($m){return [$m[0],$m[3]];},mhm_moods()),'crisis'=>mhm_crisis_words()];
   ?><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title><?php echo esc_html($title===MHM_BRAND?MHM_BRAND.' - songs for how you feel':$title.' - '.MHM_BRAND); ?></title>
-<meta name="description" content="<?php echo esc_attr(MHM_TAGLINE); ?>">
+<meta name="description" content="<?php echo esc_attr($GLOBALS['mhm_meta_desc'] ?? MHM_TAGLINE); ?>">
 <?php wp_head(); ?>
 <style>
 :root{--c:<?php echo $c; ?>;--bg:#f6f4fb;--ink:#1f1b33;--mut:#6b6880}

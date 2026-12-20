@@ -16,6 +16,8 @@ add_action('template_redirect', function(){
    . '<p><strong>Not a crisis service.</strong> Mental Health Music is an online collection of original songs and simple words, so there is no phone number and no shop front. We do not give medical advice, and this site is not a medical, counselling or emergency service.</p>'
    . '<p><strong>Need help right now?</strong> If you are in danger or in crisis, please call your local emergency number, or find a free, confidential helpline in your country at <a href="https://findahelpline.com/" target="_blank" rel="noopener">findahelpline.com</a>. You can also see our <a href="/help/">Helplines</a> page or talk to someone you trust.</p>'
    . '<p>You can also read our <a href="/about/">About</a> page, the <a href="/privacy/">Privacy policy</a> and the <a href="/terms/">Terms of use</a>.</p></section>';
+  $GLOBALS['mhm_meta_desc']='Contact Mental Health Music: use the footer Feedback link or email support@mentalhealthmusic.app for questions, privacy requests or song ideas.';
+  if (function_exists('mhm2_breadcrumb')) mhm2_breadcrumb('Contact','/contact/');
   status_header(200); nocache_headers(); mhm_shell('Contact', $body, true); exit;
 }, 4);
 
