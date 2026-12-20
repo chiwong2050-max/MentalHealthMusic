@@ -33,7 +33,7 @@ if ($awpwa_w !== '') {
   if ($w === 'offline') {
     header('Content-Type: text/html; charset=utf-8'); header('Cache-Control: no-cache');
     $n = htmlspecialchars(AWPWA_NAME, ENT_QUOTES); $c = htmlspecialchars(AWPWA_COLOR, ENT_QUOTES);
-    echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Offline - '.$n.'</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;background:#f8fafc;color:#334155;text-align:center;padding:1rem}h1{color:'.$c.'}button{background:'.$c.';color:#fff;border:0;border-radius:8px;padding:.7em 1.4em;font-size:1rem}</style></head><body><div><img src="/?awpwa=icon&s=192&v='.AWPWA_V.'" width="96" height="96" alt="" style="border-radius:20px"><h1>You\'re offline</h1><p>'.$n.' needs an internet connection. Check your connection and try again.</p><button onclick="location.reload()">Try again</button></div><script>addEventListener("online",function(){location.reload()})</script></body></html>'; exit;
+    echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Offline - '.$n.'</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;background:#f8fafc;color:#334155;text-align:center;padding:1rem}h1{color:'.$c.'}button{background:'.$c.';color:#fff;border:0;border-radius:8px;padding:.7em 1.4em;font-size:1rem}</style></head><body><div><img src="/?awpwa=icon&s=192&v='.AWPWA_V.'" width="96" height="96" alt="'.$n.'" style="border-radius:20px"><h1>You\'re offline</h1><p>'.$n.' needs an internet connection. Check your connection and try again.</p><button onclick="location.reload()">Try again</button></div><script>addEventListener("online",function(){location.reload()})</script></body></html>'; exit;
   }
   if ($w === 'sw') {
     header('Content-Type: application/javascript; charset=utf-8'); header('Cache-Control: no-cache, no-store, must-revalidate, max-age=0'); header('CDN-Cache-Control: no-store'); header('Service-Worker-Allowed: /');
@@ -58,7 +58,7 @@ add_action('wp_head', function(){
 }, 2);
 add_action('wp_footer', function(){ ?>
 <div id="awpwa-bar" hidden style="position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;background:#fff;color:#1f2937;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:10px 12px;display:none;align-items:center;gap:10px;font:14px/1.3 system-ui,sans-serif">
-<img src="/?awpwa=icon&amp;s=192&amp;v=<?php echo AWPWA_V; ?>" width="36" height="36" alt="" style="border-radius:9px;flex:none">
+<img src="/?awpwa=icon&amp;s=192&amp;v=<?php echo AWPWA_V; ?>" width="36" height="36" alt="<?php echo esc_attr(AWPWA_NAME); ?>" style="border-radius:9px;flex:none">
 <span id="awpwa-msg" style="flex:1">Get the <?php echo esc_html(AWPWA_SHORT); ?> app on your home screen</span>
 <button id="awpwa-go" type="button" style="background:<?php echo esc_attr(AWPWA_COLOR); ?>;color:#fff;border:0;border-radius:8px;padding:8px 12px;font-weight:600">Install app</button>
 <button id="awpwa-x" type="button" aria-label="Dismiss" style="background:none;border:0;font-size:22px;line-height:1;color:#6b7280;padding:0 4px">&times;</button></div>

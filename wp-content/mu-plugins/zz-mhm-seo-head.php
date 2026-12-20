@@ -56,6 +56,13 @@ function mhm_seo_head($html) {
     $add .= '<script type="application/ld+json">' . wp_json_encode($ld, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . '</script>' . "\n";
   }
 
+  /* 3. Homepage: alt text for the default share image (og:image / twitter:image). */
+  if ($path0 === '') {
+    $alt = (defined('MHM_BRAND') ? MHM_BRAND : 'Mental Health Music') . ' - songs and gentle words for how you feel';
+    if (!preg_match('#property=["\']og:image:alt["\']#i', $head)) $add .= '<meta property="og:image:alt" content="' . esc_attr($alt) . '">' . "\n";
+    if (!preg_match('#name=["\']twitter:image:alt["\']#i', $head)) $add .= '<meta name="twitter:image:alt" content="' . esc_attr($alt) . '">' . "\n";
+  }
+
   if ($add === '') return $html;
   $pos = stripos($html, '</head>');
   return substr($html, 0, $pos) . $add . substr($html, $pos);

@@ -66,7 +66,7 @@ add_filter('show_admin_bar','__return_false');
 add_action('template_redirect', function(){
   if (is_admin() || is_feed() || (defined('REST_REQUEST') && REST_REQUEST) || isset($_GET['awpwa'])) return;
   $r=mhm_route(); $moods=mhm_moods(); $st=200;
-  if ($r==='') { $title=MHM_BRAND; $back=false; $body=mhm_home(); }
+  if ($r==='') { $title=MHM_BRAND; $back=false; $GLOBALS['mhm_meta_desc']='Free calm songs by mood, breathing tools and gentle guides for hard days. Mental Health Music is support, not a cure, and not medical advice.'; $body=mhm_home(); }
   elseif (preg_match('~^mood/([a-z-]+)$~',$r,$m) && isset($moods[$m[1]])) { $mm=$moods[$m[1]]; $title=$mm[0]; $back=true; $body=mhm_mood_page($m[1]); }
   elseif ($r==='songs') { $title='All songs'; $back=true; $body=mhm_songs_page(); }
   elseif ($r==='favourites') { $title='Favourites'; $back=true; $body=mhm_favs_page(); }
