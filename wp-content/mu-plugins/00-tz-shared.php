@@ -78,9 +78,19 @@ add_action('template_redirect', function () {
     foreach ($f['items'] as $it) $ld['mainEntity'][] = array('@type' => 'Question', 'name' => $it['q'], 'acceptedAnswer' => array('@type' => 'Answer', 'text' => $it['a']));
     echo '<script type="application/ld+json">' . wp_json_encode($ld, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . '</script>' . "\n";
   }, 1);
+  $h1 = tzs_t('faqh');
+  ob_start();
   get_header();
-  echo '<main id="tz-faq" class="site-main" style="max-width:820px;margin:24px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif"><h1>' . esc_html(tzs_t('faqh')) . '</h1>';
+  echo '<main id="tz-faq" class="site-main" style="max-width:820px;margin:24px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif"><h1>' . esc_html($h1) . '</h1>';
   foreach ($f['items'] as $it) echo '<section class="tz-faq-item"><h2 style="font-size:18px;margin:20px 0 6px">' . esc_html($it['q']) . '</h2><p style="margin:0">' . esc_html($it['a']) . '</p></section>';
   echo '</main>';
-  get_footer(); exit;
+  get_footer();
+  $html = ob_get_clean();
+  /* This page uses the theme header, which can print the site name as an H1: keep only the FAQ H1. */
+  $html = preg_replace_callback('~<h1(\b[^>]*)>(.*?)</h1>~is', function ($m) use ($h1) {
+    return html_entity_decode(trim(strip_tags($m[2])), ENT_QUOTES, 'UTF-8') === $h1 ? $m[0] : '<p' . $m[1] . '>' . $m[2] . '</p>';
+  }, $html);
+  /* The theme header has no viewport tag on this page: add the same one the app pages use. */
+  if (!preg_match('~<meta[^>]+name\s*=\s*["\']viewport["\']~i', $html)) $html = preg_replace('~</head>~i', '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head>', $html, 1);
+  echo $html; exit;
 }, 0);
