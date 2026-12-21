@@ -44,6 +44,8 @@ add_action('template_redirect', function () {
     return;
   }
   mhm_calm_head($desc, $canon);
+  if (function_exists('mhm2_breadcrumb')) mhm2_breadcrumb($title, $canon);
+  $body = mhm_calm_crumb($title) . $body;
   status_header(200);
   ob_start(); mhm_shell($title, $body, true); $h = ob_get_clean();
   /* Give these pages their own description instead of the site tagline. */
@@ -51,6 +53,11 @@ add_action('template_redirect', function () {
   $h = preg_replace('~<meta name="description" content="[^"]*">~', str_replace(['\\', '$'], ['\\\\', '\$'], $tag), $h, 1);
   echo $h; exit;
 }, 4);
+
+/* Small visible breadcrumb, like the other inner pages (Home > page). */
+function mhm_calm_crumb($title) {
+  return '<nav class="muted small" aria-label="Breadcrumb" style="margin:8px 16px 0"><a href="/">Home</a> › <span>' . esc_html($title) . '</span></nav>';
+}
 
 /* Head tags for the two calm pages: robots, canonical and the small page CSS. */
 function mhm_calm_head($desc, $canon) {
