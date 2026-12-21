@@ -44,7 +44,7 @@ function mhm_guides(){ return [
   [['healthdirect: Find a health service (AU)','https://www.healthdirect.gov.au/australian-health-services'],['NHS: Mental health','https://www.nhs.uk/mental-health/'],['NIMH: Find help (US)','https://www.nimh.nih.gov/health/find-help']]],
 ]; }
 function mhm_guide_html($slug,$cc){
-  $G=mhm_guides(); $h='<section class="pad">'.mhm2_lines_html($cc);
+  $G=mhm_guides(); $h='<section class="pad"><nav class="muted small" aria-label="Breadcrumb" style="margin:2px 0 8px"><a href="/">Home</a> › '.($slug===''?'<span>What to do</span>':'<a href="/guides/">What to do</a> › <span>'.esc_html($G[$slug][0]).'</span>').'</nav>'.mhm2_lines_html($cc);
   if($slug===''){ $h.='<h1>What to do</h1><p>Simple step-by-step guides based on public health guidance.</p><ul class="lines">';
     foreach($G as $k=>$g) $h.='<li><a href="/guides/'.$k.'/"><b>'.esc_html($g[0]).'</b></a><br><small>'.esc_html($g[1]).'</small></li>'; $h.='</ul>'; }
   else { $g=$G[$slug]; $h.='<h1>'.esc_html($g[0]).'</h1><p>'.esc_html($g[1]).'</p><ol class="steps">'; foreach($g[2] as $s) $h.='<li>'.esc_html($s).'</li>'; $h.='</ol><h2>Sources</h2><ul>';

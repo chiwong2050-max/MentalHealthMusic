@@ -9,8 +9,8 @@ function mhm_dir_li($x,$km=null){ $h='<li><div><b>'.esc_html($x['name']).'</b><s
   if($x['website']) $h.=' <a href="'.esc_url($x['website']).'" target="_blank" rel="noopener nofollow">website</a>';
   $h.='</div>'; if($x['phone']) $h.='<a class="call" href="tel:'.esc_attr(preg_replace('/[^+0-9]/','',$x['phone'])).'">📞 Call</a>'; return $h.'</li>'; }
 function mhm_dir_credit(){ return '<p class="muted small">Listings from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> (ODbL) and, in Australia, the <a href="https://www.acnc.gov.au/" target="_blank" rel="noopener">ACNC Charity Register</a> (CC BY 3.0 AU). Updated weekly. Listings may be incomplete or out of date - please check with the service before you go. Not an endorsement. <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Add a missing service</a>.</p>'; }
-function mhm_dir_near($cc,$pre=''){ $pre=esc_attr($pre);
- return '<section class="pad">'.mhm2_lines_html($cc).'<h2>Mental health services near you</h2><p class="muted">Your exact location stays on your phone. We only use a rounded area (about 1 km) to find services, and we do not save it.</p>
+function mhm_dir_near($cc,$pre='',$h1=false){ $pre=esc_attr($pre);
+ return '<section class="pad">'.($h1?'<h1>Help near me</h1>':'').mhm2_lines_html($cc).'<h2>Mental health services near you</h2><p class="muted">Your exact location stays on your phone. We only use a rounded area (about 1 km) to find services, and we do not save it.</p>
 <p><button class="btn" type="button" id="geo">📍 Use my location</button></p><div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><input id="city" value="'.$pre.'" placeholder="Or type a town or city" style="flex:1;min-width:180px;padding:10px;border-radius:12px;border:1px solid #d6d1e8;font:inherit"><button class="btn ghost" type="button" id="go">Search</button></div>
 <p id="ns" class="muted" aria-live="polite"></p><ul id="nl" class="lines"></ul>'.mhm_dir_credit().'</section>
 <script>(function(){var ns=document.getElementById("ns"),ul=document.getElementById("nl");
@@ -25,7 +25,7 @@ document.getElementById("go").onclick=city;document.getElementById("city").onkey
 add_action('template_redirect', function(){
   if (is_admin() || is_feed() || isset($_GET['awpwa']) || !function_exists('mhm2_lines')) return;
   $r=mhm_route(); $L=mhm2_lines(); $cc=mhm2_cc(); $d=mhm_dir_db();
-  if ($r==='near'){ $title='Help near me'; mhm2_meta('Find mental health services near you, with crisis lines first. Your location is not saved.',true,'/near/',true); $body=mhm_dir_near($cc); }
+  if ($r==='near'){ $title='Help near me'; mhm2_meta('Find mental health services near you, with crisis lines first. Your location is not saved.',true,'/near/',true); if(function_exists('mhm2_breadcrumb')) mhm2_breadcrumb('Help near me','/near/'); $body=mhm_dir_near($cc,'',true); }
   elseif (preg_match('~^help/([a-z]{2})/([a-z0-9-]{2,60})$~',$r,$m) && $d){
     $c=$m[1]; $s=$d->prepare('select * from services where cc=? and city_slug=? and hidden=0 order by name limit 300'); $s->execute([strtoupper($c),$m[2]]); $rows=$s->fetchAll(PDO::FETCH_ASSOC);
     $has=isset($L[$c]); $cn=$has?$L[$c][0]:strtoupper($c); $city=$rows?$rows[0]['city']:ucwords(str_replace('-',' ',$m[2]));
