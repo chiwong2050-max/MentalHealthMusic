@@ -141,6 +141,7 @@ function mhm_shell($title,$body,$back){
 <style>
 :root{--c:<?php echo $c; ?>;--bg:#f6f4fb;--ink:#1f1b33;--mut:#6b6880}
 *{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);padding:60px 0 calc(70px + env(safe-area-inset-bottom))}
+.skip-link{position:absolute;left:-9999px;top:0;z-index:200;background:#fff;color:var(--c);padding:10px 14px;border-radius:0 0 12px 0;font-weight:700}.skip-link:focus{left:0}
 a{color:var(--c)}header.top{position:fixed;top:0;left:0;right:0;height:56px;background:var(--c);color:#fff;display:flex;align-items:center;gap:8px;padding:0 10px;z-index:50}
 header.top .t{flex:1;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header.top a,header.top button{color:#fff;text-decoration:none}
 .backb{background:rgba(255,255,255,.15);border:0;border-radius:10px;padding:7px 11px;font-size:15px}.helpb{background:#fde68a;color:#3b2a00!important;border-radius:999px;padding:7px 11px;font-weight:700;font-size:13px;white-space:nowrap}
@@ -161,9 +162,10 @@ textarea{width:100%;border:1px solid #d6d1e8;border-radius:12px;padding:10px;fon
 #hp{position:fixed;inset:0;background:rgba(20,10,40,.55);z-index:100;display:none;align-items:flex-end;justify-content:center}#hp.on{display:flex}#hp .in{background:var(--bg);width:100%;max-width:640px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px}
 #hp h2{margin-top:0}.x{float:right;background:none;border:0;font-size:28px;line-height:1}.ci-res{background:#fff;border-radius:14px;padding:12px;margin-top:8px}.ad{margin:12px 0;text-align:center}.prose p{margin:.7em 0}
 </style></head><body>
+<a class="skip-link" href="#main">Skip to content</a>
 <header class="top"><?php if ($back): ?><button class="backb" type="button" onclick="if(history.length>1&&document.referrer.indexOf(location.host)>-1){history.back()}else{location.href='/'}">‹ Back</button><?php else: ?><span class="backb" aria-hidden="true">🎵</span><?php endif; ?>
 <span class="t"><?php echo esc_html($title); ?></span><a class="helpb" href="/help/" data-help>Need help now?</a></header>
-<main><p class="nma">ⓘ <b>Not medical advice</b> or an emergency service. In danger? <a href="/help/" data-help>Get help now</a>. <a href="/safety/">Safety</a></p><?php echo $body; ?></main>
+<main id="main" tabindex="-1"><p class="nma">ⓘ <b>Not medical advice</b> or an emergency service. In danger? <a href="/help/" data-help>Get help now</a>. <a href="/safety/">Safety</a></p><?php echo $body; ?></main>
 <footer class="nm"><p><small>© Mental Health Music. All rights reserved. Songs may not be downloaded, copied or used for AI training.</small></p><p><b>Not medical advice.</b> This app shares music and words for support only. It is not a doctor or counselling service. In an emergency call 000 (Australia) or your local emergency number.</p><p><a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/safety/">Safety</a> · <a href="/help/">Helplines</a> · <a href="#feedback" role="button" data-fb-open>Feedback</a></p><p><a href="https://www.youtube.com/@MentalHealthMusicApp" target="_blank" rel="noopener">▶ Watch on YouTube</a></p></footer>
 <?php $r=mhm_route(); $tab=function($p,$i,$l) use($r){ $on=($p==='/'?$r==='':strpos('/'.$r.'/',$p)===0); return '<a href="'.$p.'"'.($on?' class="on"':'').'><span>'.$i.'</span>'.$l.'</a>'; }; ?>
 <nav class="bar"><?php echo $tab('/','🏠','Home').$tab('/songs/','🎵','Songs').$tab('/favourites/','♡','Favourites').$tab('/help/','📞','Help').$tab('/about/','ℹ️','About'); ?></nav>

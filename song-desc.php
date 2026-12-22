@@ -36,16 +36,25 @@ function mhm_sd_short($d) {
   return $cut . '…';
 }
 
+/* Shorten every meta description tag, whatever the attribute order, and leave the rest of the tag alone. */
 $mhm_sd_new = preg_replace_callback(
-  '~(<meta\b[^>]*\bname=["\']description["\'][^>]*\bcontent=)(["\'])(.*?)\2~is',
+  '~<meta\b(?:[^>"\']|"[^"]*"|\'[^\']*\')*>~i',
   function ($m) {
-    $d = html_entity_decode($m[3], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    $tag = $m[0];
+    if (!preg_match('~\bname\s*=\s*(["\'])description\1~i', $tag)) return $tag;
+    if (!preg_match('~\bcontent\s*=\s*(["\'])(.*?)\1~is', $tag, $c)) return $tag;
+    $d = html_entity_decode($c[2], ENT_QUOTES | ENT_HTML5, 'UTF-8');
     $n = mhm_sd_short($d);
-    if ($n === $d) return $m[0];
-    return $m[1] . $m[2] . htmlspecialchars($n, ENT_QUOTES, 'UTF-8') . $m[2];
+    if ($n === $d) return $tag;
+    $new = htmlspecialchars($n, ENT_QUOTES, 'UTF-8');
+    return preg_replace_callback(
+      '~(\bcontent\s*=\s*)(["\'])(.*?)\2~is',
+      function ($x) use ($new) { return $x[1] . $x[2] . $new . $x[2]; },
+      $tag,
+      1
+    );
   },
-  $mhm_sd_html,
-  1
+  $mhm_sd_html
 );
 if (is_string($mhm_sd_new)) $mhm_sd_html = $mhm_sd_new;
 

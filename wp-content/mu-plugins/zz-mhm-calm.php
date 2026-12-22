@@ -45,6 +45,7 @@ add_action('template_redirect', function () {
   }
   mhm_calm_head($desc, $canon);
   if (function_exists('mhm2_breadcrumb')) mhm2_breadcrumb($title, $canon);
+  if (function_exists('mhm2_ld')) mhm_calm_ld($r, $title, $desc, $canon);
   $body = mhm_calm_crumb($title) . $body;
   status_header(200);
   ob_start(); mhm_shell($title, $body, true); $h = ob_get_clean();
@@ -57,6 +58,37 @@ add_action('template_redirect', function () {
 /* Small visible breadcrumb, like the other inner pages (Home > page). */
 function mhm_calm_crumb($title) {
   return '<nav class="muted small" aria-label="Breadcrumb" style="margin:8px 16px 0"><a href="/">Home</a> › <span>' . esc_html($title) . '</span></nav>';
+}
+
+/* Page-type JSON-LD for the calm pages. The BreadcrumbList from mhm2_breadcrumb stays as it is. */
+function mhm_calm_ld($route, $title, $desc, $canon) {
+  $page = [
+    '@context' => 'https://schema.org',
+    '@type' => 'WebPage',
+    'name' => $title,
+    'description' => $desc,
+    'url' => home_url($canon),
+    'inLanguage' => 'en',
+    'isPartOf' => ['@type' => 'WebSite', 'name' => MHM_BRAND, 'url' => home_url('/')],
+  ];
+  if ($route === 'calm-sounds') {
+    $items = [];
+    foreach (mhm_calm_sounds() as $i => $s) {
+      $items[] = ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $s[2]];
+    }
+    $page['mainEntity'] = ['@type' => 'ItemList', 'name' => 'Calm sounds', 'numberOfItems' => count($items), 'itemListElement' => $items];
+  } else {
+    $page['mainEntity'] = [
+      '@type' => 'HowTo',
+      'name' => 'Guided breathing: breathe in for 4, hold for 4, breathe out for 6',
+      'step' => [
+        ['@type' => 'HowToStep', 'position' => 1, 'name' => 'Breathe in', 'text' => 'Breathe in gently through your nose for a count of 4.'],
+        ['@type' => 'HowToStep', 'position' => 2, 'name' => 'Hold', 'text' => 'Hold your breath softly for a count of 4.'],
+        ['@type' => 'HowToStep', 'position' => 3, 'name' => 'Breathe out', 'text' => 'Breathe out slowly through your mouth for a count of 6.'],
+      ],
+    ];
+  }
+  mhm2_ld($page);
 }
 
 /* Head tags for the two calm pages: robots, canonical and the small page CSS. */
