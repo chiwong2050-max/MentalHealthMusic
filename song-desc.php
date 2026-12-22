@@ -1,5 +1,5 @@
 <?php
-/* Shortens over-long <meta name="description"> on the generated /song/<slug>/ pages as they are served.
+/* Shortens over-long <meta name="description"> and sizes images on the generated /song/<slug>/ pages as they are served.
    The song pages are static HTML built outside this repo by the song builder, so this is the one place
    the fix survives a rebuild and applies to every song page that shares the template, not just one.
    Reached only through the mhm-song-desc block in .htaccess; the page URL, canonical and content are untouched.
@@ -54,6 +54,35 @@ $mhm_sd_new = preg_replace_callback(
       1
     );
   },
+  $mhm_sd_html
+);
+if (is_string($mhm_sd_new)) $mhm_sd_html = $mhm_sd_new;
+
+/* Give every <img> an explicit width and height so the browser reserves its box (less layout shift).
+   Only numbers are added, never a style: the page CSS keeps width:100%/max-width, object-fit and
+   height:auto, so the picture stays responsive and cannot distort. */
+function mhm_sd_img_size($html, $w, $h) {
+  return preg_replace_callback('~<img\b[^>]*>~i', function ($m) use ($w, $h) {
+    $tag = $m[0];
+    $has_w = (bool) preg_match('~\bwidth\s*=~i', $tag);
+    $has_h = (bool) preg_match('~\bheight\s*=~i', $tag);
+    if ($has_w && $has_h) return $tag;
+    if (!$has_w) $tag = preg_replace('~\s*/?>$~', ' width="' . $w . '"$0', $tag, 1);
+    if (!$has_h) $tag = preg_replace('~\s*/?>$~', ' height="' . $h . '"$0', $tag, 1);
+    return $tag;
+  }, $html);
+}
+/* The "More songs" thumbnails are shown at 48x48 (.rl img) - this was the 6-image CLS report. */
+$mhm_sd_new = preg_replace_callback(
+  '~<ul\b[^>]*\bclass\s*=\s*(["\'])[^"\']*\brl\b[^"\']*\1[^>]*>.*?</ul>~is',
+  function ($m) { return mhm_sd_img_size($m[0], 48, 48); },
+  $mhm_sd_html
+);
+if (is_string($mhm_sd_new)) $mhm_sd_html = $mhm_sd_new;
+/* The main cover is square and shown at most 320x320 (img.cv, aspect-ratio:1; object-fit:cover). */
+$mhm_sd_new = preg_replace_callback(
+  '~<img\b[^>]*\bclass\s*=\s*(["\'])[^"\']*\bcv\b[^"\']*\1[^>]*>~i',
+  function ($m) { return mhm_sd_img_size($m[0], 320, 320); },
   $mhm_sd_html
 );
 if (is_string($mhm_sd_new)) $mhm_sd_html = $mhm_sd_new;

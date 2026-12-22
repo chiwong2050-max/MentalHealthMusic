@@ -14,10 +14,12 @@ RewriteRule ^og-song\.php$ - [F,L]
 # END aw-504-20261105-ogsong
 # BEGIN mhm-song-desc-20261221
 # Serve generated /song/<slug>/ pages through song-desc.php so every song page keeps a
-# 110-160 character meta description, even after the song builder rebuilds them.
+# 110-160 character meta description and sized images, even after the song builder rebuilds them.
+# No %{DOCUMENT_ROOT} check: on this host it does not point at the folder holding song-desc.php,
+# so the rule never matched and the static pages were served unchanged.
 <IfModule mod_rewrite.c>
 RewriteEngine On
-RewriteCond %{DOCUMENT_ROOT}/song-desc.php -f
+RewriteCond %{REQUEST_FILENAME} -d
 RewriteRule ^song/([a-z0-9-]+)/$ /song-desc.php?p=$1 [L,QSA]
 </IfModule>
 # END mhm-song-desc-20261221
